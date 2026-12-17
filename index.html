@@ -1,0 +1,66 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sentence Four • 3年</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6eb;color:#152957;font:600 clamp(13px,1.7vmin,19px) Arial,sans-serif}main{width:min(97%,154vh,1400px);margin:auto;padding:2vh 0}header,nav,section,footer{display:flex;align-items:center;gap:.6em}header,footer{justify-content:space-between}h1{margin:0;font:bold 1.85em Georgia;letter-spacing:-.05em}h1 span{color:#2955c2}button{font:inherit;color:inherit;border:none;cursor:pointer;background:white;padding:.65em 1em;border-radius:.75em;box-shadow:0 2px 0 #15295733}button:hover{filter:brightness(.94)}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true],#drop{background:#152957;color:white}
+section{margin:2vh 0 1.3vh;background:white;border:1px solid #dedbcc;border-radius:1em;padding:.55em;min-height:4.7em}#turn{display:flex;align-items:center;gap:.55em;padding:0 .7em;white-space:nowrap}i,.chip{display:grid;place-items:center;border-radius:50%;background:#ff705d;color:#59252a;box-shadow:inset 0 -4px #0002,inset 0 0 0 2px #0001}i{width:2.3em;height:2.3em;font-style:normal}.gold{background:#ffce42;color:#573d00}#phrase{flex:1;text-align:center;font-size:1.32em}strong{color:#2251be}#drop{min-height:3em}
+article{display:grid;grid-template-columns:16% 84%}aside,#board{height:clamp(280px,55vh,640px);padding:1.4vh 0;display:grid}aside{grid-template-rows:repeat(5,1fr);font-size:1.17em}aside div{align-self:center;padding-right:.45em}#board{grid-template-columns:repeat(7,1fr);background:#2856c8;padding-inline:.8%;border-radius:1.4em;box-shadow:0 6px #173b93;overflow:hidden}
+.col{container-type:size;display:grid;grid-template-rows:repeat(5,1fr);background:none;padding:0;box-shadow:none;min-height:0} .col:hover,.chosen{background:#ffffff25;filter:none}.col:disabled{opacity:1}.cell{display:grid;place-items:center;position:relative;border-radius:50%;width:min(90%, 17cqh);aspect-ratio:1;margin:auto;background:#f5f8ff;box-shadow:inset 0 4px #173e97;color:#27417b;font-weight:bold}.target{background:#fff1bb;outline:3px solid #ffcd43}.chip{position:absolute;inset:0;font-size:1.55em}.win{outline:4px solid white;outline-offset:-6px}.fall{animation:fall .38s ease-in}@keyframes fall{from{transform:translateY(var(--from))}85%{transform:translateY(4%)}}
+#ends{margin:1.8vh .65% 2vh 16.65%;display:grid;grid-template-columns:repeat(7,1fr)}#ends div{text-align:center;padding:0 .3em;line-height:1.25}small{display:block;color:#3459ad;margin-bottom:.3em}dialog{border:none;border-radius:1em;color:inherit;max-width:min(92vw,440px);line-height:1.55}dialog::backdrop{background:#101e48aa}dialog button{background:#edf2ff}button:focus-visible{outline:3px solid #ee8623;outline-offset:-3px}
+@media(max-width:800px){body{font-size:12px}header,section,footer{flex-wrap:wrap}.cell{font-size:11px;overflow-wrap:anywhere}button{padding:.6em}#phrase{min-width:45%}aside{font-size:1em}#ends div{overflow-wrap:anywhere}}@media(prefers-reduced-motion:reduce){.fall{animation:none}}
+</style>
+<main>
+<header><h1>Sentence <span>Four</span></h1><nav><button id=a>Board 1</button><button id=b>Board 2</button><button id=help>How to play</button></nav></header>
+<section><div id=turn></div><div role=status id=phrase></div><button id=drop>Drop chip ↓</button></section>
+<article><aside id=starts></aside><div id=board></div></article><div id=ends></div>
+<footer><span>Choose a column (1–7) · Say your sentence · Drop your chip</span><nav><button id=undo>↶ Undo</button><button id=reset>New game</button></nav></footer>
+<dialog id=rules><h2>How to play</h2>Two players share one screen. Red goes first.<ol><li>Choose a column. Your chip will land in the lowest empty space, from bottom (下) to top (上).</li><li>Read across from the left, add the words in the space, then finish with the words below the column. Use “not” only if it fits your opinion. Say your sentence aloud.</li><li>Click Drop chip. Now it’s your partner’s turn.</li></ol>Connect four of your chips across, down or diagonally to win. Each board keeps its own game while this page is open.<p><button onclick="rules.close()">Got it</button></p></dialog>
+<dialog id=clearGame><h2>Start a new game?</h2><p>This clears only the current board.</p><button onclick="clearGame.close()">Cancel</button> <button id=yes>Start over</button></dialog>
+</main>
+<script>
+const rows=['easy|fun|important|good|difficult','nice|difficult|exciting|easy|boring'].map(x=>x.split('|'))
+const endings=['play this game|study English|do homework|brush your teeth|eat healthy|wake up early|dance like a robot','play this game|study every day|learn English|ride a bicycle|cook with friends|listen to music|travel alone'].map(x=>x.split('|'))
+const games=[[],[]],names=['Red','Yellow'],symbols=['●','★']
+let level=0,choice=-1,land,ended
+function render(animate=false){
+ const moves=games[level],grid=Array(35).fill(-1),tops=Array(7).fill(4),win=new Set()
+ let last
+ moves.forEach((c,i)=>{last=tops[c]--*7+c;grid[last]=i%2})
+ grid.forEach((v,i)=>{
+ if(v<0)return
+ for(const d of [1,7,8,6]){
+ const line=[0,1,2,3].map(k=>i+k*d)
+ if(line.every(j=>grid[j]===v&&Math.abs(j%7-i%7)<=3))line.forEach(j=>win.add(j))
+ }
+ })
+ ended=win.size>0||moves.length===35
+ const player=(moves.length+Number(win.size>0))%2
+ land=choice<0||ended?-1:tops[choice]
+ ;[a,b].forEach((el,i)=>el.setAttribute('aria-pressed',level===i))
+ turn.innerHTML='<i class="'+(player?'gold':'')+'">'+symbols[player]+'</i>'+(win.size?names[player]+' wins!':ended?'Draw':names[player]+'’s turn')
+ phrase.textContent=win.size?'Four in a row!':ended?'The board is full.':land<0?'Choose a column.':'Say what’s true for you.'
+ drop.disabled=land<0;undo.disabled=reset.disabled=!moves.length
+ starts.innerHTML=rows[level].map(x=>'<div>It is (not) '+x+'…</div>').join('')
+ ends.innerHTML=endings[level].map((x,c)=>'<div><small>'+(c+1)+'</small>…to '+x+'.</div>').join('')
+ board.replaceChildren()
+ tops.forEach((top,c)=>{
+ const btn=document.createElement('button')
+ btn.className='col'+(choice===c?' chosen':'');btn.disabled=ended||top<0
+ btn.setAttribute('aria-label','Column '+(c+1)+(top<0?' full':', to '+endings[level][c]))
+ btn.onclick=()=>select(c)
+ for(let r=0;r<5;r++){
+ const i=r*7+c,v=grid[i]
+ btn.innerHTML+='<span class="cell '+(choice===c&&land===r?'target':'')+'">'+(v<0?'for me':'<span style="--from:-'+(r+1)*120+'%" class="chip '+(v?'gold ':'')+(win.has(i)?'win ':'')+(animate&&last===i?'fall':'')+'">'+symbols[v]+'</span>')+'</span>'
+ }
+ board.append(btn)
+ })
+}
+function select(c){if(board.children[c].disabled)return;choice=c;render();drop.focus({preventScroll:true})}
+function refresh(){choice=-1;render()}
+a.onclick=()=>{level=0;refresh()};b.onclick=()=>{level=1;refresh()}
+drop.onclick=()=>{if(land<0)return;games[level].push(choice);choice=-1;render(true)}
+undo.onclick=()=>{games[level].pop();refresh()}
+help.onclick=()=>rules.showModal()
+reset.onclick=()=>clearGame.showModal()
+yes.onclick=()=>{games[level].length=0;clearGame.close();refresh()}
+document.onkeydown=e=>{if(!document.querySelector('dialog[open]')&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[1-7]$/.test(e.key))select(+e.key-1)}
+render()
+</script></html>
